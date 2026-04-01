@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote | Market Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Page-specific tweaks */
+        .app-container { display: flex; min-height: 100vh; }
+    </style>
+</head>
+<body class="bg-[#ffffff]">
+    <canvas id="networkCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-10"></canvas>
+
+    <div class="app-container relative z-10">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar p-6 space-y-10">
+            <div class="flex items-center space-x-3 mb-4 cursor-pointer px-2" onclick="window.location.href='home.html'">
+                <div class="relative">
+                    <i data-lucide="fingerprint" class="w-9 h-9 text-slate-900"></i>
+                    <div class="absolute inset-0 bg-blue-500/20 blur-xl rounded-full -z-10 animate-pulse"></div>
+                </div>
+                <h1 class="text-lg font-orbitron font-bold tracking-widest text-slate-900 text-gradient">SECURE VOTE</h1>
+            </div>
+
+            <nav class="flex-1 space-y-1">
+                <a href="home.html" class="nav-item">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-4"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="polls.html" class="nav-item">
+                    <i data-lucide="vote" class="w-5 h-5 mr-4"></i>
+                    <span>Active Polls</span>
+                </a>
+                <a href="results.html" class="nav-item active">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 mr-4"></i>
+                    <span>Market Results</span>
+                </a>
+                <a href="governance.html" class="nav-item">
+                    <i data-lucide="shield-check" class="w-5 h-5 mr-4"></i>
+                    <span>Governance</span>
+                </a>
+                <a href="admin.html" class="nav-item" id="adminLink" style="display:none;">
+                    <i data-lucide="settings" class="w-5 h-5 mr-4"></i>
+                    <span>Admin</span>
+                </a>
+            </nav>
+
+            <div class="pt-8 border-t border-slate-200/60 space-y-6">
+                <div class="flex items-center space-x-4 p-3 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-lg">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold truncate uppercase tracking-tight text-slate-900" id="userWallet">-</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Verified ID</p>
+                    </div>
+                </div>
+                <a href="index.html" onclick="api.auth.logout();" class="flex items-center space-x-3 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-red-600 transition-colors group">
+                    <i data-lucide="log-out" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
+            <header class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 animate-slide-up">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3 text-blue-600">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                        <span class="text-[11px] font-black uppercase tracking-[0.4em]">Immutable Ledger</span>
+                    </div>
+                    <h3 class="text-5xl font-orbitron font-bold text-slate-900 text-gradient">Historical Outcomes</h3>
+                </div>
+                <div class="glass-panel px-8 py-5 flex items-center space-x-5 border-white/80">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-[11px] font-black uppercase tracking-widest text-slate-500 max-w-[200px] leading-relaxed">Cryptographically verified & finalized results.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 animate-slide-up" style="animation-delay: 0.1s">
+                <!-- Result Card 1 -->
+                <div class="glass-panel p-10 relative overflow-hidden group border-white/60 hover:-translate-y-2 transition-all duration-300">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="award" class="w-32 h-32 text-slate-900"></i>
+                    </div>
+                    <div class="mb-10">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="badge bg-slate-50 text-slate-500 border border-slate-100">Finalized Mar 10</span>
+                            <div class="flex items-center space-x-2 text-[10px] font-black text-green-600 uppercase tracking-widest">
+                                <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                                <span>Enacted</span>
+                            </div>
+                        </div>
+                        <h4 class="text-3xl font-orbitron font-bold text-slate-900 text-gradient">Foundation Grant Q1</h4>
+                    </div>
+                    
+                    <div class="space-y-8">
+                        <div class="p-5 bg-white/40 rounded-2xl border border-white/80">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[11px] font-black uppercase tracking-widest text-slate-800">Research Hub Expansion</span>
+                                <span class="text-lg font-orbitron font-bold text-slate-900">72%</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                                <div class="h-full bg-slate-900 rounded-full transition-all duration-[1.5s] ease-out" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-5 bg-slate-50/30 rounded-2xl border border-slate-100/50">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Marketing & Outreach</span>
+                                <span class="text-lg font-orbitron font-bold text-slate-400">28%</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                                <div class="h-full bg-slate-300 rounded-full transition-all duration-[1.5s] ease-out" style="width: 28%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 pt-8 border-t border-slate-100 flex justify-between items-center">
+                        <div class="flex items-center space-x-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-500"></i>
+                            <span>Audit Passed</span>
+                        </div>
+                        <button class="flex items-center space-x-3 text-[10px] font-black text-slate-500 hover:text-slate-900 transition-all uppercase tracking-widest bg-white border border-slate-200 px-6 py-3 rounded-xl hover:shadow-lg active:scale-95">
+                            <span>View Proof</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Result Card 2 -->
+                <div class="glass-panel p-10 relative overflow-hidden group border-white/60 hover:-translate-y-2 transition-all duration-300">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="shield-check" class="w-32 h-32 text-slate-900"></i>
+                    </div>
+                    <div class="mb-10">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="badge bg-slate-50 text-slate-500 border border-slate-100">Finalized Feb 28</span>
+                            <div class="flex items-center space-x-2 text-[10px] font-black text-green-600 uppercase tracking-widest">
+                                <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                                <span>Implemented</span>
+                            </div>
+                        </div>
+                        <h4 class="text-3xl font-orbitron font-bold text-slate-900 text-gradient">Security Update v1.9</h4>
+                    </div>
+                    
+                    <div class="space-y-8">
+                        <div class="p-5 bg-white/40 rounded-2xl border border-white/80">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[11px] font-black uppercase tracking-widest text-slate-800">Protocol Upgrade</span>
+                                <span class="text-lg font-orbitron font-bold text-slate-900">98.4%</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                                <div class="h-full bg-blue-600 rounded-full transition-all duration-[1.5s] ease-out" style="width: 98.4%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-5 bg-slate-50/30 rounded-2xl border border-slate-100/50">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Status Quo</span>
+                                <span class="text-lg font-orbitron font-bold text-slate-400">1.6%</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                                <div class="h-full bg-slate-300 rounded-full transition-all duration-[1.5s] ease-out" style="width: 1.6%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12 pt-8 border-t border-slate-100 flex justify-between items-center">
+                        <div class="flex items-center space-x-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <i data-lucide="fingerprint" class="w-4 h-4 text-blue-500"></i>
+                            <span>TX: 0xA4...9E2</span>
+                        </div>
+                        <button class="flex items-center space-x-3 text-[10px] font-black text-slate-500 hover:text-slate-900 transition-all uppercase tracking-widest bg-white border border-slate-200 px-6 py-3 rounded-xl hover:shadow-lg active:scale-95">
+                            <span>Audit Hash</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const u = getUser();
+            const el = document.getElementById('userWallet');
+            if (u && el) el.textContent = u.voterId || '-';
+        });
+        lucide.createIcons();
+    </script>
+</body>
+</html>

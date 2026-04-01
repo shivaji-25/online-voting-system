@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Page-specific tweaks if needed */
+        .app-container { display: flex; min-height: 100vh; }
+    </style>
+</head>
+<body class="bg-[#ffffff]">
+
+    <!-- Subtle Particle Canvas -->
+    <canvas id="networkCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-10"></canvas>
+
+    <div class="app-container relative z-10">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar p-6 space-y-10">
+            <div class="flex items-center space-x-3 mb-4 cursor-pointer px-2" onclick="window.location.href='home.html'">
+                <div class="relative">
+                    <i data-lucide="fingerprint" class="w-9 h-9 text-slate-900"></i>
+                    <div class="absolute inset-0 bg-blue-500/20 blur-xl rounded-full -z-10 animate-pulse"></div>
+                </div>
+                <h1 class="text-lg font-orbitron font-bold tracking-widest text-slate-900 text-gradient">SECURE VOTE</h1>
+            </div>
+
+            <nav class="flex-1 space-y-1">
+                <a href="home.html" class="nav-item active">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-4"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="polls.html" class="nav-item">
+                    <i data-lucide="vote" class="w-5 h-5 mr-4"></i>
+                    <span>Active Polls</span>
+                </a>
+                <a href="results.html" class="nav-item">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 mr-4"></i>
+                    <span>Market Results</span>
+                </a>
+                <a href="governance.html" class="nav-item">
+                    <i data-lucide="shield-check" class="w-5 h-5 mr-4"></i>
+                    <span>Governance</span>
+                </a>
+                <a href="admin.html" class="nav-item" id="adminLink" style="display:none;">
+                    <i data-lucide="settings" class="w-5 h-5 mr-4"></i>
+                    <span>Admin</span>
+                </a>
+            </nav>
+
+            <div class="pt-8 border-t border-slate-200/60 space-y-6">
+                <div class="flex items-center space-x-4 p-3 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-lg">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold truncate uppercase tracking-tight text-slate-900" id="userWallet">-</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Verified ID</p>
+                    </div>
+                </div>
+                <a href="index.html" onclick="api.auth.logout();" class="flex items-center space-x-3 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-red-600 transition-colors group">
+                    <i data-lucide="log-out" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
+            <!-- Header Section -->
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 animate-slide-up">
+                <div>
+                    <h2 class="text-4xl font-orbitron font-bold text-slate-900 text-gradient mb-2" id="welcomeUser">Welcome Back</h2>
+                    <p class="text-slate-500 font-semibold text-sm flex items-center">
+                        <i data-lucide="shield-check" class="w-4 h-4 mr-2 text-blue-600"></i>
+                        Identity secured by ZK-Proof encryption.
+                    </p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="glass-panel px-5 py-3 flex items-center space-x-4 border-white/80">
+                        <div class="relative">
+                            <div class="w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_15px_rgba(34,197,94,0.6)]"></div>
+                            <div class="absolute inset-0 w-2.5 h-2.5 rounded-full bg-green-500 animate-ping opacity-75"></div>
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-800">Node Sync Active</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Onboarding Guide -->
+            <section class="mb-14 animate-slide-up" style="animation-delay: 0.1s">
+                <div class="glass-panel p-10 relative overflow-hidden group border-white/60">
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px] group-hover:bg-blue-500/10 transition-all duration-700"></div>
+                    <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-10">
+                        <div class="max-w-3xl">
+                            <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-blue-600 mb-4">Network Protocols</h3>
+                            <h4 class="text-2xl font-orbitron font-bold mb-6 text-slate-900">Cryptographically Secure Voting</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div class="space-y-3 p-4 rounded-2xl bg-white/30 border border-white/40">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 mb-2">
+                                        <i data-lucide="lock" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="font-bold text-xs uppercase tracking-widest text-slate-900 block">1. Encrypt</span>
+                                    <p class="text-xs text-slate-500 leading-relaxed font-semibold">Your choice is salted and encrypted locally before submission.</p>
+                                </div>
+                                <div class="space-y-3 p-4 rounded-2xl bg-white/30 border border-white/40">
+                                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 mb-2">
+                                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="font-bold text-xs uppercase tracking-widest text-slate-900 block">2. Verify</span>
+                                    <p class="text-xs text-slate-500 leading-relaxed font-semibold">Distributed nodes reach consensus on your voting eligibility.</p>
+                                </div>
+                                <div class="space-y-3 p-4 rounded-2xl bg-white/30 border border-white/40">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2">
+                                        <i data-lucide="link-2" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="font-bold text-xs uppercase tracking-widest text-slate-900 block">3. Commit</span>
+                                    <p class="text-xs text-slate-500 leading-relaxed font-semibold">Immutable ledger entry confirmed across the global network.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="px-10 py-4 bg-slate-900 text-white text-[11px] font-bold uppercase tracking-[0.3em] rounded-xl hover:bg-blue-600 hover:shadow-2xl hover:shadow-blue-500/20 active:scale-95 transition-all duration-300 shadow-xl shadow-slate-900/10">
+                            Protocol Details
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid Content -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                <!-- Left: Active Elections -->
+                <div class="xl:col-span-2 space-y-8 animate-slide-up text-slate-900" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between px-2">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Global Proposals</h3>
+                        <a href="polls.html" class="text-[10px] font-bold text-blue-600 hover:text-blue-700 transition-colors uppercase tracking-[0.2em] flex items-center group">
+                            Explore All <i data-lucide="chevron-right" class="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+ 
+                    <!-- Dynamic Active Election Container -->
+                    <div id="activeElectionContainer" class="space-y-8">
+                        <div class="glass-panel p-12 text-center text-slate-400 font-bold uppercase tracking-widest border-dashed border-2">Synchronizing Nodes...</div>
+                    </div>
+
+                    <!-- Vote Tracking Section -->
+                    <div class="glass-panel p-8 border-l-4 border-l-blue-600 border-white/80 group">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-6">
+                                <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform duration-500 shadow-inner">
+                                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-base font-orbitron font-bold text-slate-900 mb-1">Blockchain Audit Status</h4>
+                                    <p class="text-[11px] text-slate-500 font-bold uppercase tracking-[0.1em]" id="lastVoteInfo">Awaiting New Block Submission</p>
+                                </div>
+                            </div>
+                            <button class="px-6 py-3 bg-white border border-slate-200 text-slate-900 text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm">
+                                View Receipt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Right: Stats & History -->
+                <div class="space-y-10 animate-slide-up text-slate-900" style="animation-delay: 0.3s">
+                    <div class="glass-panel p-8 border-white/80">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500 mb-8">Citizen Impact</h3>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="p-5 bg-slate-50/50 rounded-2xl border border-slate-100 flex flex-col justify-between h-32">
+                                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Votes Cast</p>
+                                <p class="text-3xl font-orbitron font-bold text-slate-900">12</p>
+                            </div>
+                            <div class="p-5 bg-blue-50/30 rounded-2xl border border-blue-100/50 flex flex-col justify-between h-32">
+                                <p class="text-[10px] text-blue-600 font-bold uppercase tracking-widest">Rank</p>
+                                <p class="text-3xl font-orbitron font-bold text-blue-900">Elder</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-8 border-white/80">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500 mb-8">Network Health</h3>
+                        <div class="space-y-8">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                                        <i data-lucide="activity" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold uppercase tracking-widest text-slate-800">Active Nodes</span>
+                                </div>
+                                <span class="text-xs font-mono text-green-600 font-bold bg-green-50 px-3 py-1 rounded-full">1,242</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+                                        <i data-lucide="database" class="w-5 h-5"></i>
+                                    </div>
+                                    <span class="text-xs font-bold uppercase tracking-widest text-slate-800">Ledger Height</span>
+                                </div>
+                                <span class="text-xs font-mono text-slate-600 font-bold">842,109</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Control -->
+                    <div class="glass-panel p-8 border-slate-900/10 shadow-xl opacity-0 translate-y-4 transition-all duration-700" id="adminPanel" style="display:none;">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500 mb-6 flex items-center">
+                            <i data-lucide="shield-alert" class="w-4 h-4 mr-3 text-red-500"></i>
+                            Admin Console
+                        </h3>
+                        <div class="space-y-4">
+                            <button onclick="startElection()" class="w-full py-4 bg-slate-900 text-white text-[11px] font-bold uppercase tracking-widest rounded-xl transition-all hover:bg-slate-800 hover:shadow-lg active:scale-95">
+                                Start Election
+                            </button>
+                            <button onclick="stopElection()" class="w-full py-4 bg-white border border-slate-200 text-slate-700 text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-all active:scale-95">
+                                Halt current
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Log Section -->
+            <section class="mt-16 animate-slide-up" style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-8 px-2">
+                    <h3 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-500">Blockchain Ledger Audit</h3>
+                    <div class="flex items-center space-x-3 bg-white/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/60">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">Syncing Block #842,109</span>
+                    </div>
+                </div>
+                <div class="glass-panel overflow-hidden border-white/80">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50/80 border-b border-slate-100">
+                            <tr>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Block ID</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Action Protocol</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Timestamp</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">TX Hash</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50 text-slate-800 font-semibold" id="auditLogBody">
+                            <tr>
+                                <td class="px-8 py-6 font-mono text-slate-400" colspan="4">Synchronizing with network...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        if (!isAuthenticated()) window.location.href = 'index.html';
+        
+        let currentPollId = null;
+        
+        async function loadAuditLogs() {
+            try {
+                const logs = await api.audit.getLogs();
+                const tbody = document.getElementById('auditLogBody');
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-4 text-center text-slate-500">No audit logs yet</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = logs.slice(0, 10).map(log => `
+                    <tr>
+                        <td class="px-6 py-4 font-mono">#${log.id}</td>
+                        <td class="px-6 py-4">${log.action}</td>
+                        <td class="px-6 py-4">${new Date(log.timestamp).toLocaleString()}</td>
+                        <td class="px-6 py-4 font-mono text-slate-500">${log.details || '-'}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load audit logs:', err);
+            }
+        }
+        
+        async function startElection() {
+            const pollId = prompt('Enter Poll ID to start:');
+            if (!pollId) return;
+            try {
+                await api.admin.startPoll(parseInt(pollId));
+                alert('Election started successfully!');
+                loadAuditLogs();
+            } catch (err) {
+                alert('Failed to start election: ' + err.message);
+            }
+        }
+        
+        async function stopElection() {
+            const pollId = prompt('Enter Poll ID to stop:');
+            if (!pollId) return;
+            try {
+                await api.admin.endPoll(parseInt(pollId));
+                alert('Election stopped successfully!');
+                loadAuditLogs();
+            } catch (err) {
+                alert('Failed to stop election: ' + err.message);
+            }
+        }
+        
+        async function loadActiveElections() {
+            try {
+                const polls = await api.polls.list();
+                const container = document.getElementById('activeElectionContainer');
+                const activePolls = polls.filter(p => p.status === 'ACTIVE');
+                
+                if (activePolls.length === 0) {
+                    container.innerHTML = '<div class="glass-panel p-8 text-center text-slate-400 font-medium border-dashed border-2">No active elections at this time.</div>';
+                    return;
+                }
+
+                container.innerHTML = activePolls.slice(0, 2).map(poll => `
+                    <div class="glass-panel p-8 group animate-slide-up border-white/60">
+                        <div class="flex justify-between items-start mb-8">
+                            <span class="badge bg-blue-50 text-blue-600 border border-blue-100">${poll.code}</span>
+                            <div class="flex items-center space-x-2.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                                <div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+                                <span>Network Active</span>
+                            </div>
+                        </div>
+                        <h4 class="text-2xl font-orbitron font-bold mb-5 group-hover:text-blue-600 transition-colors uppercase tracking-tight text-slate-900">${escapeHtml(poll.title)}</h4>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+                            ${poll.options.slice(0, 2).map(opt => `
+                                <div class="p-4 bg-white/40 rounded-2xl border border-white/80 flex items-center space-x-4 group/opt hover:border-blue-200 hover:bg-white transition-all">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-black text-slate-400 text-xs group-hover/opt:bg-blue-600 group-hover/opt:text-white transition-all shadow-inner">
+                                        ${opt.candidate ? opt.candidate.name.charAt(0) : opt.label.charAt(0)}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-[11px] font-black uppercase text-slate-900 truncate tracking-tight">${escapeHtml(opt.candidate ? opt.candidate.name : opt.label)}</p>
+                                        <p class="text-[9px] text-slate-400 uppercase tracking-widest font-bold truncate">${escapeHtml(opt.candidate ? opt.candidate.partyName : 'Proposal Option')}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="flex items-center justify-between pt-8 border-t border-slate-100">
+                            <div class="flex items-center space-x-8">
+                                <div>
+                                    <p class="text-[9px] text-slate-400 font-black uppercase tracking-[0.2em] mb-1.5">Network</p>
+                                    <div class="flex items-center text-[11px] font-orbitron font-bold text-slate-900">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mr-1.5 text-blue-600"></i>
+                                        SECURE
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] text-slate-400 font-black uppercase tracking-[0.2em] mb-1.5">Protocol</p>
+                                    <p class="text-[11px] font-orbitron font-bold text-blue-600 uppercase">Open</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <a href="polls.html" class="px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 transition-all rounded-xl hover:bg-slate-50">
+                                    Details
+                                </a>
+                                <a href="polls.html" class="px-8 py-3 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all hover:bg-blue-600 hover:shadow-xl hover:shadow-blue-500/20 active:scale-95 shadow-lg shadow-slate-900/10">
+                                    Cast Vote
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            } catch (err) {
+                console.error('Failed to load active elections:', err);
+            }
+        }
+        
+        function escapeHtml(s) {
+            if (!s) return '';
+            const div = document.createElement('div');
+            div.textContent = s;
+            return div.innerHTML;
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const u = getUser();
+            const el = document.getElementById('userWallet');
+            const welcomeEl = document.getElementById('welcomeUser');
+            
+            if (u) {
+                if (el) el.textContent = u.voterId || '-';
+                if (welcomeEl) welcomeEl.textContent = `Welcome back, ${u.fullName?.split(' ')[0] || 'Citizen'}`;
+                
+                // Show admin panel and link if user is admin
+                if (u.voterId === 'ADMIN001') {
+                    const ap = document.getElementById('adminPanel');
+                    const al = document.getElementById('adminLink');
+                    if (ap) ap.style.display = 'block';
+                    if (al) al.style.display = 'flex';
+                }
+            }
+            
+            loadAuditLogs();
+            loadActiveElections();
+        });
+    </script>
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Development overrides - use H2 if MySQL not available
+spring:
+  datasource:
+    url: jdbc:h2:mem:securevote;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: true

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #0f172a; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass-panel { background: white; border: 1px solid #f1f5f9; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    </style>
+</head>
+<body class="bg-[#ffffff] text-[#0f172a] min-h-screen">
+    <canvas id="networkCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-10"></canvas>
+
+    <div class="max-w-6xl mx-auto px-6 py-12 relative z-10">
+        <header class="mb-16 animate-slide-up">
+            <div class="flex items-center space-x-3 text-blue-600 mb-4">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                <span class="text-[11px] font-black uppercase tracking-[0.5em]">System Authorization Required</span>
+            </div>
+            <h1 class="text-5xl font-orbitron font-bold text-slate-900 mb-4 text-gradient">Admin Console</h1>
+            <p class="text-sm font-medium text-slate-500">Secure Protocol Management & Real-time Network Audit</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <!-- Poll Management -->
+            <section class="glass-panel p-10 animate-slide-up" style="animation-delay: 0.1s">
+                <h2 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 mb-8 flex items-center">
+                    <i data-lucide="vote" class="w-4 h-4 mr-3"></i>
+                    Poll Management
+                </h2>
+                <div class="space-y-8">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3 ml-1">Universal Poll Identifier</label>
+                        <input type="number" id="pollId" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-4 text-sm font-bold focus:outline-none focus:bg-white focus:border-blue-500 transition-all font-orbitron" placeholder="000000">
+                    </div>
+                    <div class="grid grid-cols-2 gap-5">
+                        <button onclick="startPoll()" class="px-6 py-4 bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-600 hover:shadow-xl hover:shadow-blue-500/20 active:scale-95 transition-all shadow-lg shadow-slate-900/10">
+                            Initiate Cycle
+                        </button>
+                        <button onclick="endPoll()" class="px-6 py-4 bg-white border border-slate-200 text-slate-900 text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-red-50 hover:border-red-200 hover:text-red-600 active:scale-95 transition-all">
+                            Terminate Poll
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Blockchain Verification -->
+            <section class="glass-panel p-10 animate-slide-up" style="animation-delay: 0.2s">
+                <h2 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 mb-8 flex items-center">
+                    <i data-lucide="workflow" class="w-4 h-4 mr-3"></i>
+                    Integrity Audit
+                </h2>
+                <p class="text-[11px] text-slate-500 font-medium mb-8 leading-relaxed">Execute a full Merkle-tree validation across all synchronized nodes to ensure ledger consistency.</p>
+                <button onclick="verifyBlockchain()" class="w-full px-8 py-4 bg-white border border-slate-200 text-slate-900 text-[11px] font-black uppercase tracking-widest rounded-xl hover:shadow-lg active:scale-95 transition-all flex items-center justify-center space-x-3">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Verify Chain Integrity</span>
+                </button>
+                <div id="blockchainStatus" class="mt-8 transition-all duration-500"></div>
+            </section>
+
+            <!-- Audit Logs -->
+            <section class="lg:col-span-2 glass-panel p-10 animate-slide-up" style="animation-delay: 0.3s">
+                <h2 class="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 mb-10 flex items-center">
+                    <i data-lucide="scroll-text" class="w-4 h-4 mr-3"></i>
+                    System Protocol Logs
+                </h2>
+                <div class="overflow-hidden border border-slate-100 rounded-2xl bg-white/50">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50/80 border-b border-slate-100">
+                            <tr>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">TX ID</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Action</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Operator</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Payload</th>
+                                <th class="px-8 py-5 font-black uppercase tracking-widest text-slate-500">Sync Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody" class="divide-y divide-slate-100 text-slate-800 font-semibold">
+                            <tr><td colspan="5" class="px-8 py-10 text-center text-slate-400 font-bold uppercase tracking-widest">Awaiting stream...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div class="mt-16 text-center">
+            <a href="home.html" class="inline-flex items-center space-x-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 hover:text-slate-900 transition-all group">
+                <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Return to Citizen Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        if (!isAuthenticated()) window.location.href = 'index.html';
+
+        async function startPoll() {
+            const pollId = document.getElementById('pollId').value;
+            if (!pollId) return alert('Please enter a poll ID');
+            try {
+                await api.admin.startPoll(parseInt(pollId));
+                alert('Poll started successfully!');
+                loadAuditLogs();
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function endPoll() {
+            const pollId = document.getElementById('pollId').value;
+            if (!pollId) return alert('Please enter a poll ID');
+            try {
+                await api.admin.endPoll(parseInt(pollId));
+                alert('Poll ended successfully!');
+                loadAuditLogs();
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function verifyBlockchain() {
+            try {
+                const result = await api.blockchain.verify();
+                const statusDiv = document.getElementById('blockchainStatus');
+                statusDiv.innerHTML = `
+                    <div class="p-4 rounded ${result.valid ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}">
+                        <p class="font-bold">${result.message}</p>
+                        <p class="text-xs mt-1">Total Blocks: ${result.totalBlocks}</p>
+                    </div>
+                `;
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function loadAuditLogs() {
+            try {
+                const logs = await api.audit.getLogs();
+                const tbody = document.getElementById('auditTableBody');
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">No audit logs</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = logs.map(log => `
+                    <tr>
+                        <td class="px-4 py-3 font-mono">${log.id}</td>
+                        <td class="px-4 py-3">${log.action}</td>
+                        <td class="px-4 py-3">${log.performedBy}</td>
+                        <td class="px-4 py-3">${log.details || '-'}</td>
+                        <td class="px-4 py-3">${new Date(log.timestamp).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load audit logs:', err);
+                document.getElementById('auditTableBody').innerHTML = 
+                    '<tr><td colspan="5" class="px-4 py-4 text-center text-red-500">Failed to load logs</td></tr>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAuditLogs);
+        lucide.createIcons();
+    </script>
+</body>
+</html>

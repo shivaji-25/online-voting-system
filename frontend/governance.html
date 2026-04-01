@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote | Governance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Page-specific tweaks */
+        .app-container { display: flex; min-height: 100vh; }
+    </style>
+</head>
+<body class="bg-[#ffffff]">
+    <canvas id="networkCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-10"></canvas>
+
+    <div class="app-container relative z-10">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar p-6 space-y-10">
+            <div class="flex items-center space-x-3 mb-4 cursor-pointer px-2" onclick="window.location.href='home.html'">
+                <div class="relative">
+                    <i data-lucide="fingerprint" class="w-9 h-9 text-slate-900"></i>
+                    <div class="absolute inset-0 bg-blue-500/20 blur-xl rounded-full -z-10 animate-pulse"></div>
+                </div>
+                <h1 class="text-lg font-orbitron font-bold tracking-widest text-slate-900 text-gradient">SECURE VOTE</h1>
+            </div>
+
+            <nav class="flex-1 space-y-1">
+                <a href="home.html" class="nav-item">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 mr-4"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="polls.html" class="nav-item">
+                    <i data-lucide="vote" class="w-5 h-5 mr-4"></i>
+                    <span>Active Polls</span>
+                </a>
+                <a href="results.html" class="nav-item">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 mr-4"></i>
+                    <span>Market Results</span>
+                </a>
+                <a href="governance.html" class="nav-item active">
+                    <i data-lucide="shield-check" class="w-5 h-5 mr-4"></i>
+                    <span>Governance</span>
+                </a>
+                <a href="admin.html" class="nav-item" id="adminLink" style="display:none;">
+                    <i data-lucide="settings" class="w-5 h-5 mr-4"></i>
+                    <span>Admin</span>
+                </a>
+            </nav>
+
+            <div class="pt-8 border-t border-slate-200/60 space-y-6">
+                <div class="flex items-center space-x-4 p-3 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-lg">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold truncate uppercase tracking-tight text-slate-900" id="userWallet">-</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Verified ID</p>
+                    </div>
+                </div>
+                <a href="index.html" onclick="api.auth.logout();" class="flex items-center space-x-3 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-red-600 transition-colors group">
+                    <i data-lucide="log-out" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-8 lg:p-12 overflow-y-auto">
+            <header class="max-w-4xl mx-auto text-center mb-24 animate-slide-up">
+                <div class="flex items-center justify-center space-x-3 text-blue-600 mb-6">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-black uppercase tracking-[0.5em]">Protocol Foundation</span>
+                </div>
+                <h3 class="text-6xl font-orbitron font-bold text-slate-900 mb-10 text-gradient">Network Governance</h3>
+                <p class="text-sm leading-relaxed text-slate-500 max-w-2xl mx-auto font-medium">Secure Vote operates on a decentralized consensus model, ensuring every verified citizen holds immutable power in the evolution of the protocol standards.</p>
+            </header>
+
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 animate-slide-up" style="animation-delay: 0.1s">
+                <section class="space-y-8">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-14 h-14 bg-white/50 backdrop-blur-md rounded-2xl border border-white/80 flex items-center justify-center shadow-sm text-slate-900">
+                            <i data-lucide="cpu" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-2xl font-orbitron font-bold text-slate-900">Consensus Model</h4>
+                    </div>
+                    <div class="space-y-6 text-[13px] text-slate-500 leading-loose font-medium">
+                        <p>Our voting utilizes <span class="text-slate-900 font-bold">Zero-Knowledge Proofs (ZKP)</span> to ensure that eligibility is verified without revealing the citizen's identity or specific voting choice.</p>
+                        <p>Proposals require a simple majority (>50%) to pass, with a minimum quorum of 20% total network participation to ensure widespread agreement.</p>
+                    </div>
+                </section>
+
+                <section class="space-y-8">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-14 h-14 bg-white/50 backdrop-blur-md rounded-2xl border border-white/80 flex items-center justify-center shadow-sm text-slate-900">
+                            <i data-lucide="users-2" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-2xl font-orbitron font-bold text-slate-900">Citizen Rights</h4>
+                    </div>
+                    <div class="space-y-6">
+                        <p class="text-[13px] text-slate-500 font-medium">Every verified identity on the network is granted the following immutable rights recorded on-chain:</p>
+                        <ul class="space-y-5 pt-2">
+                            <li class="flex items-center space-x-4 p-4 bg-white/40 rounded-2xl border border-white/80 group hover:border-blue-200 transition-colors">
+                                <div class="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center text-green-500">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-800">One Identity, One Vote per Proposal</span>
+                            </li>
+                            <li class="flex items-center space-x-4 p-4 bg-white/40 rounded-2xl border border-white/80 group hover:border-blue-200 transition-colors">
+                                <div class="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center text-green-500">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-800">Submit Network Improvement Proposals</span>
+                            </li>
+                            <li class="flex items-center space-x-4 p-4 bg-white/40 rounded-2xl border border-white/80 group hover:border-blue-200 transition-colors">
+                                <div class="w-8 h-8 rounded-xl bg-green-50 flex items-center justify-center text-green-500">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-800">Independent Audit of the Ledger</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Security Section -->
+                <section class="md:col-span-2 glass-panel p-12 mt-8 group border-white/60">
+                    <div class="flex items-center space-x-5 mb-12">
+                        <div class="w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-slate-900/10">
+                            <i data-lucide="shield-check" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="text-2xl font-orbitron font-bold text-slate-900">Security & Auditing Standards</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-12">
+                        <div class="space-y-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.4em] text-blue-600">Data Protection</p>
+                            <h5 class="text-lg font-orbitron font-bold text-slate-900 uppercase">AES-256 GCM</h5>
+                            <p class="text-[11px] leading-relaxed text-slate-500 font-medium">End-to-end encryption for all ballot data at rest and in transit.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.4em] text-blue-600">Availability</p>
+                            <h5 class="text-lg font-orbitron font-bold text-slate-900 uppercase">Multi-Node Sync</h5>
+                            <p class="text-[11px] leading-relaxed text-slate-500 font-medium">Redundant globally distributed nodes ensuring 100% network uptime.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <p class="text-[10px] font-black uppercase tracking-[0.4em] text-blue-600">Transparency</p>
+                            <h5 class="text-lg font-orbitron font-bold text-slate-900 uppercase">Merkle Proofs</h5>
+                            <p class="text-[11px] leading-relaxed text-slate-500 font-medium">Publicly verifiable proofs for every finalized election cycle.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+        </div>
+        </main>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const u = getUser();
+            const el = document.getElementById('userWallet');
+            if (u && el) el.textContent = u.voterId || '-';
+        });
+        lucide.createIcons();
+    </script>
+</body>
+</html>
